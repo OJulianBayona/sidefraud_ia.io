@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIDEFRAUD-IA - Prototipo Baja Fidelidad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .section {
+            margin-bottom: 40px;
+            border-left: 5px solid #667eea;
+            padding-left: 20px;
+        }
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .section h2::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+        .card p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+        .role-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        .role-card h3 {
+            color: white;
+            font-size: 1.2em;
+        }
+        .role-card p {
+            color: rgba(255,255,255,0.9);
+        }
+        .role-card .responsibilities {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+        .role-card ul {
+            list-style: none;
+            margin-top: 10px;
+        }
+        .role-card li {
+            padding: 5px 0;
+            font-size: 0.9em;
+        }
+        .role-card li::before {
+            content: '✓ ';
+            margin-right: 8px;
+            font-weight: bold;
+        }
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        .timeline-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            width: 2px;
+            height: calc(100% + 30px);
+            background: #667eea;
+        }
+        .timeline-item:last-child::before {
+            display: none;
+        }
+        .timeline-dot {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1;
+        }
+        .timeline-content h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .timeline-content p {
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .tech-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .tech-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .tech-item p {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        .architecture {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .layer {
+            background: white;
+            border: 2px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        .layer h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .layer p {
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        .benefit-list {
+            list-style: none;
+        }
+        .benefit-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+        }
+        .benefit-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .alert-box strong {
+            color: #856404;
+        }
+        .alert-box p {
+            color: #856404;
+            margin: 0;
+        }
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .success-box strong {
+            color: #155724;
+        }
+        .success-box p {
+            color: #155724;
+            margin: 0;
+        }
+        .dashboard-preview {
+            background: #1a1a2e;
+            color: #00ff88;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+        .dashboard-preview .header-dash {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .dashboard-preview .metric {
+            margin-bottom: 10px;
+        }
+        .dashboard-preview .metric-label {
+            color: #00ffff;
+        }
+        .dashboard-preview .metric-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        .connection-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .connection-box {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            margin: 10px;
+        }
+        .connection-box strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .connection-arrow {
+            font-size: 1.5em;
+            color: #667eea;
+            margin: 0 10px;
+        }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-5 {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .connection-flow {
+                flex-direction: column;
+            }
+            .connection-arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ SIDEFRAUD-IA</h1>
+            <p>Sistema Inteligente de Detección de Fraudes Digitales</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Prototipo de Baja Fidelidad - Arquitectura y Planificación</p>
+          <p style="font-size: 0.9em; margin-top: 10px;">UNAD</p>
+        </div>
+
+        <div class="content">
+            <!-- SECCIÓN 1: VISIÓN DEL PROYECTO -->
+            <div class="section">
+                <h2>Visión General del Proyecto</h2>
+                <div class="alert-box">
+                    <strong>Objetivo Principal:</strong>
+                    <p>Crear una plataforma tecnológica integral que detecte fraudes digitales en tiempo real mediante IA, proporcionando alertas automáticas y dashboards interactivos para entidades financieras y gubernamentales.</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>🎯 Alcance</h3>
+                        <p><strong>Usuarios Finales:</strong> Entidades financieras, gobiernos, empresas de telecomunicaciones, usuarios individuales.</p>
+                        <p style="margin-top: 10px;"><strong>Cobertura:</strong> Detección en mensajes, llamadas, transacciones y comportamientos sospechosos.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📊 Impacto ODS</h3>
+                        <ul class="benefit-list">
+                            <li>ODS 9: Innovación e Infraestructura</li>
+                            <li>ODS 16: Paz, Justicia e Instituciones</li>
+                            <li>ODS 8: Trabajo Decente y Crecimiento</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: ESTRUCTURA DEL EQUIPO -->
+            <div class="section">
+                <h2>Estructura del Equipo (5 Integrantes)</h2>
+                <div class="grid-5">
+                    <div class="role-card">
+                        <h3>👨‍💼 Scrum Master</h3>
+                        <p><strong>Responsable:</strong> Gestión ágil del proyecto</p>
+                        <div class="responsibilities">
+                            <strong>Funciones:</strong>
+                            <ul>
+                                <li>Facilitar sprints (2 semanas)</li>
+                                <li>Remover impedimentos</li>
+                                <li>Reportes de progreso</li>
+                                <li>Comunicación con stakeholders</li>
+                                <li>Gestión de riesgos</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <h3>📋 Product Owner</h3>
+                        <p><strong>Responsable:</strong> Visión y prioridades</p>
+                        <div class="responsibilities">
+                            <strong>Funciones:</strong>
+                            <ul>
+                                <li>Definir requisitos</li>
+                                <li>Priorizar features</li>
+                                <li>Validar entregas</li>
+                                <li>Relación con clientes</li>
+                                <li>Roadmap del producto</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <h3>💻 Dev 1: Backend</h3>
+                        <p><strong>Responsable:</strong> APIs y lógica</p>
+                        <div class="responsibilities">
+                            <strong>Funciones:</strong>
+                            <ul>
+                                <li>Desarrollo de APIs REST</li>
+                                <li>Integración IA/ML</li>
+                                <li>Base de datos</li>
+                                <li>Seguridad backend</li>
+                                <li>Optimización</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <h3>🎨 Dev 2: Frontend</h3>
+                        <p><strong>Responsable:</strong> Dashboard UI/UX</p>
+                        <div class="responsibilities">
+                            <strong>Funciones:</strong>
+                            <ul>
+                                <li>Interfaz dashboard</li>
+                                <li>Visualización datos</li>
+                                <li>Gráficos en tiempo real</li>
+                                <li>Experiencia usuario</li>
+                                <li>Responsive design</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="role-card">
+                        <h3>🤖 Dev 3: IA/ML</h3>
+                        <p><strong>Responsable:</strong> Modelos predictivos</p>
+                        <div class="responsibilities">
+                            <strong>Funciones:</strong>
+                            <ul>
+                                <li>Modelos ML/IA</li>
+                                <li>Entrenamiento datos</li>
+                                <li>Precisión ≥85%</li>
+                                <li>Validación modelos</li>
+                                <li>Optimización algoritmos</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: ARQUITECTURA TÉCNICA -->
+            <div class="section">
+                <h2>Arquitectura Técnica del Sistema</h2>
+                <div class="architecture">
+                    <div class="layer">
+                        <h4>🌐 Capa de Presentación (Frontend)</h4>
+                        <p><strong>Tecnología:</strong> React.js / Vue.js + TypeScript</p>
+                        <p><strong>Componentes:</strong> Dashboard interactivo, gráficos en tiempo real (Chart.js, D3.js), alertas visuales, reportes exportables.</p>
+                        <p><strong>Hosting:</strong> Vercel / Netlify (CDN global)</p>
+                    </div>
+
+                    <div class="layer">
+                        <h4>⚙️ Capa de Aplicación (Backend)</h4>
+                        <p><strong>Tecnología:</strong> Node.js/Express o Python/FastAPI</p>
+                        <p><strong>Componentes:</strong> APIs REST, autenticación JWT, gestión de sesiones, procesamiento de eventos, orquestación de servicios.</p>
+                        <p><strong>Hosting:</strong> AWS EC2 / Google Cloud Run / Azure App Service</p>
+                    </div>
+
+                    <div class="layer">
+                        <h4>🧠 Capa de IA/ML</h4>
+                        <p><strong>Tecnología:</strong> Python (TensorFlow, PyTorch, Scikit-learn)</p>
+                        <p><strong>Componentes:</strong> Modelos de detección de fraudes, análisis de patrones, scoring de riesgo, reentrenamiento automático.</p>
+                        <p><strong>Hosting:</strong> AWS SageMaker / Google Vertex AI / Azure ML</p>
+                    </div>
+
+                    <div class="layer">
+                        <h4>💾 Capa de Datos</h4>
+                        <p><strong>Tecnología:</strong> PostgreSQL (datos estructurados) + MongoDB (datos no estructurados) + Redis (caché)</p>
+                        <p><strong>Componentes:</strong> Almacenamiento de transacciones, logs de eventos, caché de alertas, histórico de fraudes.</p>
+                        <p><strong>Hosting:</strong> AWS RDS / Google Cloud SQL / Azure Database</p>
+                    </div>
+
+                    <div class="layer">
+                        <h4>🔌 Capa de Integración</h4>
+                        <p><strong>Tecnología:</strong> APIs de terceros, webhooks, message queues (RabbitMQ/Kafka)</p>
+                        <p><strong>Componentes:</strong> Conexión con bancos, operadores telecom, sistemas gubernamentales, notificaciones en tiempo real.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4: STACK TECNOLÓGICO DETALLADO -->
+            <div class="section">
+                <h2>Stack Tecnológico Completo</h2>
+                <div class="tech-stack">
+                    <div class="tech-item">
+                        <strong>Frontend</strong>
+                        <p>• React.js 18+<br>• TypeScript<br>• Tailwind CSS<br>• Chart.js / D3.js<br>• Redux (estado)</p>
+                    </div>
+                    <div class="tech-item">
+                        <strong>Backend</strong>
+                        <p>• Node.js + Express<br>• Python + FastAPI<br>• JWT Auth<br>• Swagger/OpenAPI<br>• Docker</p>
+                    </div>
+                    <div class="tech-item">
+                        <strong>IA/ML</strong>
+                        <p>• TensorFlow 2.x<br>• PyTorch<br>• Scikit-learn<br>• XGBoost<br>• Pandas / NumPy</p>
+                    </div>
+                    <div class="tech-item">
+                        <strong>Base de Datos</strong>
+                        <p>• PostgreSQL 14+<br>• MongoDB 5+<br>• Redis 7+<br>• Elasticsearch<br>• TimescaleDB</p>
+                    </div>
+                    <div class="tech-item">
+                        <strong>DevOps/Cloud</strong>
+                        <p>• AWS (EC2, RDS, S3)<br>• Docker & Kubernetes<br>• CI/CD (GitHub Actions)<br>• Terraform<br>• CloudWatch</p>
+                    </div>
+                    <div class="tech-item">
+                        <strong>Seguridad</strong>
+                        <p>• SSL/TLS<br>• OAuth 2.0<br>• Encriptación AES-256<br>• OWASP compliance<br>• Penetration testing</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 5: PLAN DE DESARROLLO (ROADMAP) -->
+            <div class="section">
+                <h2>Roadmap de Desarrollo (6 Meses)</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot">1</div>
+                        <div class="timeline-content">
+                            <h4>Fase 1: Planificación y Setup (Semanas 1-2)</h4>
+                            <p><strong>Scrum Master:</strong> Definir sprints, crear backlog, establecer métricas.</p>
+                            <p><strong>Product Owner:</strong> Validar requisitos con clientes, priorizar features.</p>
+                            <p><strong>Dev Team:</strong> Configurar repositorios, ambientes de desarrollo, infraestructura base.</p>
+                            <p><strong>Entregables:</strong> Documentación técnica, ambiente de desarrollo, backlog priorizado.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">2</div>
+                        <div class="timeline-content">
+                            <h4>Fase 2: MVP Backend + IA (Semanas 3-8)</h4>
+                            <p><strong>Dev Backend:</strong> APIs REST básicas, autenticación, conexión BD.</p>
+                            <p><strong>Dev IA/ML:</strong> Modelos iniciales, dataset de entrenamiento, validación.</p>
+                            <p><strong>Dev Frontend:</strong> Estructura base, componentes reutilizables.</p>
+                            <p><strong>Entregables:</strong> APIs funcionales, modelos con 80%+ precisión, prototipo UI.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">3</div>
+                        <div class="timeline-content">
+                            <h4>Fase 3: Dashboard y Visualización (Semanas 9-12)</h4>
+                            <p><strong>Dev Frontend:</strong> Dashboard completo, gráficos en tiempo real, alertas visuales.</p>
+                            <p><strong>Dev Backend:</strong> WebSockets para actualizaciones en vivo, optimización de queries.</p>
+                            <p><strong>Dev IA/ML:</strong> Refinamiento de modelos, integración con backend.</p>
+                            <p><strong>Entregables:</strong> Dashboard funcional, alertas en tiempo real, reportes exportables.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">4</div>
+                        <div class="timeline-content">
+                            <h4>Fase 4: Integraciones Externas (Semanas 13-16)</h4>
+                            <p><strong>Dev Backend:</strong> APIs de bancos, operadores telecom, sistemas gubernamentales.</p>
+                            <p><strong>Dev IA/ML:</strong> Modelos específicos por tipo de fraude.</p>
+                            <p><strong>Scrum Master:</strong> Coordinar con stakeholders externos.</p>
+                            <p><strong>Entregables:</strong> Integraciones funcionales, modelos especializados, documentación API.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">5</div>
+                        <div class="timeline-content">
+                            <h4>Fase 5: Testing y Seguridad (Semanas 17-20)</h4>
+                            <p><strong>Dev Team:</strong> Testing unitario, integración, E2E, penetration testing.</p>
+                            <p><strong>Dev Backend:</strong> Auditoría de seguridad, encriptación, compliance.</p>
+                            <p><strong>Product Owner:</strong> Validación con clientes, ajustes finales.</p>
+                            <p><strong>Entregables:</strong> Reporte de testing, certificación de seguridad, documentación completa.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">6</div>
+                        <div class="timeline-content">
+                            <h4>Fase 6: Deployment y Go-Live (Semanas 21-24)</h4>
+                            <p><strong>Dev Backend:</strong> Deployment en producción, monitoreo, escalabilidad.</p>
+                            <p><strong>Scrum Master:</strong> Capacitación de usuarios, soporte post-lanzamiento.</p>
+                            <p><strong>Product Owner:</strong> Validación final, feedback de usuarios.</p>
+                            <p><strong>Entregables:</strong> Sistema en producción, documentación de usuario, plan de soporte.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 6: CONEXIÓN CON EMPRESAS -->
+            <div class="section">
+                <h2>Modelo de Conexión e Integración con Empresas</h2>
+                
+                <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 15px;">Flujo de Integración</h3>
+                <div class="connection-flow">
+                    <div class="connection-box">
+                        <strong>Empresa Cliente</strong>
+                        <p>Banco, Gobierno, Telecom</p>
+                    </div>
+                    <div class="connection-arrow">→</div>
+                    <div class="connection-box">
+                        <strong>API Gateway</strong>
+                        <p>Autenticación OAuth 2.0</p>
+                    </div>
+                    <div class="connection-arrow">→</div>
+                    <div class="connection-box">
+                        <strong>Backend SIDEFRAUD</strong>
+                        <p>Procesamiento de datos</p>
+                    </div>
+                    <div class="connection-arrow">→</div>
+                    <div class="connection-box">
+                        <strong>Motor IA/ML</strong>
+                        <p>Análisis y predicción</p>
+                    </div>
+                    <div class="connection-arrow">→</div>
+                    <div class="connection-box">
+                        <strong>Dashboard Cliente</strong>
+                        <p>Alertas en tiempo real</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>🔗 Tipos de Integración</h3>
+                        <ul class="benefit-list">
+                            <li><strong>API REST:</strong> Integración estándar para consultas</li>
+                            <li><strong>Webhooks:</strong> Notificaciones en tiempo real</li>
+                            <li><strong>Message Queue:</strong> Procesamiento asincrónico</li>
+                            <li><strong>SFTP/Batch:</strong> Carga de datos masivos</li>
+                            <li><strong>Dashboard Embebido:</strong> Iframe integrado</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>🔐 Seguridad de Integración</h3>
+                        <ul class="benefit-list">
+                            <li><strong>OAuth 2.0:</strong> Autenticación segura</li>
+                            <li><strong>API Keys:</strong> Control de acceso</li>
+                            <li><strong>SSL/TLS:</strong> Encriptación en tránsito</li>
+                            <li><strong>Rate Limiting:</strong> Protección contra abuso</li>
+                            <li><strong>Audit Logs:</strong> Trazabilidad completa</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 15px;">Proceso de Onboarding de Clientes</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot">1</div>
+                        <div class="timeline-content">
+                            <h4>Consulta Inicial</h4>
+                            <p>Reunión con cliente para entender necesidades, volumen de datos, tipos de fraude a detectar.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">2</div>
+                        <div class="timeline-content">
+                            <h4>Propuesta Técnica</h4>
+                            <p>Documentación de arquitectura, integraciones específicas, SLA, cronograma.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">3</div>
+                        <div class="timeline-content">
+                            <h4>Ambiente de Prueba</h4>
+                            <p>Sandbox con datos de prueba, validación de integraciones, testing.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">4</div>
+                        <div class="timeline-content">
+                            <h4>Capacitación</h4>
+                            <p>Entrenamiento de usuarios, documentación, soporte inicial.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">5</div>
+                        <div class="timeline-content">
+                            <h4>Go-Live</h4>
+                            <p>Migración a producción, monitoreo intensivo, soporte 24/7.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 7: SOLUCIONES POR TIPO DE CLIENTE -->
+            <div class="section">
+                <h2>Soluciones Específicas por Tipo de Cliente</h2>
+                
+                <div class="grid-3">
+                    <div class="card">
+                        <h3>🏦 Entidades Financieras</h3>
+                        <p><strong>Problemas:</strong> Fraude en transacciones, phishing, robo de identidad.</p>
+                        <p style="margin-top: 10px;"><strong>Solución SIDEFRAUD:</strong></p>
+                        <ul class="benefit-list">
+                            <li>Detección de patrones anómalos en transacciones</li>
+                            <li>Scoring de riesgo por cliente</li>
+                            <li>Alertas de transferencias sospechosas</li>
+                            <li>Reportes de cumplimiento normativo</li>
+                            <li>Integración con sistemas SWIFT/ACH</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>Beneficio:</strong> Reducción significativa de fraudes y pérdidas económicas.</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>🏛️ Entidades Gubernamentales</h3>
+                        <p><strong>Problemas:</strong> Fraude electoral, corrupción, suplantación de identidad.</p>
+                        <p style="margin-top: 10px;"><strong>Solución SIDEFRAUD:</strong></p>
+                        <ul class="benefit-list">
+                            <li>Detección de patrones de corrupción</li>
+                            <li>Análisis de redes de fraude</li>
+                            <li>Alertas de actividades sospechosas</li>
+                            <li>Reportes para investigaciones</li>
+                            <li>Cumplimiento de normativas de transparencia</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>Beneficio:</strong> Mayor transparencia y confianza ciudadana.</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>📱 Operadores Telecom</h3>
+                        <p><strong>Problemas:</strong> Fraude en llamadas, SMS maliciosos, robo de datos.</p>
+                        <p style="margin-top: 10px;"><strong>Solución SIDEFRAUD:</strong></p>
+                        <ul class="benefit-list">
+                            <li>Detección de llamadas fraudulentas</li>
+                            <li>Análisis de patrones de SMS</li>
+                            <li>Alertas de acceso no autorizado</li>
+                            <li>Reportes de seguridad</li>
+                            <li>Protección de datos de clientes</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>Beneficio:</strong> Reducción de fraude y retención de clientes.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 20px;">
+                    <div class="card">
+                        <h3>👤 Usuarios Individuales</h3>
+                        <p><strong>Problemas:</strong> Phishing, malware, robo de identidad, estafas.</p>
+                        <p style="margin-top: 10px;"><strong>Solución SIDEFRAUD:</strong></p>
+                        <ul class="benefit-list">
+                            <li>App móvil de alertas de seguridad</li>
+                            <li>Educación sobre fraudes digitales</li>
+                            <li>Verificación de transacciones sospechosas</li>
+                            <li>Recomendaciones de seguridad personalizadas</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>🏢 Empresas E-commerce</h3>
+                        <p><strong>Problemas:</strong> Fraude en pagos, devoluciones fraudulentas, chargebacks.</p>
+                        <p style="margin-top: 10px;"><strong>Solución SIDEFRAUD:</strong></p>
+                        <ul class="benefit-list">
+                            <li>Validación de transacciones en tiempo real</li>
+                            <li>Scoring de riesgo por cliente</li>
+                            <li>Detección de patrones de compra sospechosos</li>
+                            <li>Integración con pasarelas de pago</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 8: DASHBOARD EN TIEMPO REAL -->
+            <div class="section">
+                <h2>Preview del Dashboard en Tiempo Real</h2>
+                <div class="dashboard-preview">
+                    <div class="header-dash">═══════════════════════════════════════════════════════════</div>
+                    <div class="header-dash">SIDEFRAUD-IA | DASHBOARD DE CONTROL EN TIEMPO REAL</div>
+                    <div class="header-dash">═══════════════════════════════════════════════════════════</div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">[ALERTAS ACTIVAS]</span>
+                        <span class="metric-value">47 | CRÍTICAS: 12 | ALTAS: 23 | MEDIAS: 12</span>
+                    </div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">[TRANSACCIONES ANALIZADAS HOY]</span>
+                        <span class="metric-value">1,247,563 | FRAUDES DETECTADOS: 342 (0.027%)</span>
+                    </div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">[PRECISIÓN DEL MODELO]</span>
+                        <span class="metric-value">87.3% | SENSIBILIDAD: 89.2% | ESPECIFICIDAD: 85.1%</span>
+                    </div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">[FRAUDES BLOQUEADOS]</span>
+                        <span class="metric-value">Múltiples intentos prevenidos | ÚLTIMAS 24H: Reducción significativa</span>
+                    </div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">[CLIENTES CONECTADOS]</span>
+                        <span class="metric-value">23 | BANCOS: 8 | GOBIERNOS: 5 | TELECOM: 10</span>
+                    </div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">[TIPOS DE FRAUDE DETECTADOS]</span>
+                        <span class="metric-value">Phishing: 156 | Malware: 89 | Suplantación: 67 | Otros: 30</span>
+                    </div>
+                    
+                    <div class="header-dash">═══════════════════════════════════════════════════════════</div>
+                    <div class="metric">
+                        <span class="metric-label">[ÚLTIMAS ALERTAS]</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-value">14:32:15 | CRÍTICA | Transacción desde IP desconocida</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-value">14:31:42 | ALTA | Patrón de compra anómalo detectado</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-value">14:30:58 | MEDIA | Múltiples intentos de login fallidos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 9: BENEFICIOS Y MÉTRICAS DE ÉXITO -->
+            <div class="section">
+                <h2>Beneficios y Métricas de Éxito</h2>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>📊 Métricas de Negocio</h3>
+                        <ul class="benefit-list">
+                            <li><strong>Reducción de Fraudes:</strong> 60-70%</li>
+                            <li><strong>Tiempo de Detección:</strong> <2 segundos</li>
+                            <li><strong>Precisión:</strong> ≥85%</li>
+                            <li><strong>Disponibilidad:</strong> 99.9% uptime</li>
+                            <li><strong>Clientes Objetivo:</strong> Crecimiento sostenido</li>
+                            <li><strong>Impacto Económico:</strong> Prevención de pérdidas significativas</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎯 Métricas Técnicas</h3>
+                        <ul class="benefit-list">
+                            <li><strong>Latencia API:</strong> <100ms</li>
+                            <li><strong>Throughput:</strong> 10,000+ req/seg</li>
+                            <li><strong>Escalabilidad:</strong> Horizontal (Kubernetes)</li>
+                            <li><strong>Cobertura de Testing:</strong> >80%</li>
+                            <li><strong>Seguridad:</strong> OWASP Top 10 compliant</li>
+                            <li><strong>Documentación:</strong> 100% de APIs</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="success-box" style="margin-top: 20px;">
+                    <strong>✅ IMPACTO ESPERADO:</strong>
+                    <p>• Prevención de fraudes digitales a gran escala</p>
+                    <p>• Generación de confianza en servicios digitales</p>
+                    <p>• Contribución a ODS 9, 16 y 8</p>
+                    <p>• Posicionamiento como líder en ciberseguridad en Latinoamérica</p>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 10: RIESGOS Y MITIGACIÓN -->
+            <div class="section">
+                <h2>Análisis de Riesgos y Mitigación</h2>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>⚠️ Riesgos Técnicos</h3>
+                        <ul class="benefit-list">
+                            <li><strong>Baja precisión del modelo IA:</strong> Testing exhaustivo, datasets variados</li>
+                            <li><strong>Problemas de seguridad:</strong> Auditorías, penetration testing, compliance</li>
+                            <li><strong>Escalabilidad insuficiente:</strong> Arquitectura cloud-native, Kubernetes</li>
+                            <li><strong>Retrasos en desarrollo:</strong> Metodología Agile, buffer de tiempo</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>📈 Riesgos de Negocio</h3>
+                        <ul class="benefit-list">
+                            <li><strong>Falta de adopción:</strong> Marketing agresivo, pruebas gratuitas</li>
+                            <li><strong>Competencia de mercado:</strong> Diferenciación, innovación continua</li>
+                            <li><strong>Cambios regulatorios:</strong> Monitoreo constante, adaptabilidad</li>
+                            <li><strong>Retención de talento:</strong> Ambiente colaborativo, desarrollo profesional</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 11: PRÓXIMOS PASOS -->
+            <div class="section">
+                <h2>Próximos Pasos Inmediatos</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot">✓</div>
+                        <div class="timeline-content">
+                            <h4>Semana 1: Kickoff Meeting</h4>
+                            <p>Reunión de equipo completo, alineación de objetivos, definición de sprint 1.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">✓</div>
+                        <div class="timeline-content">
+                            <h4>Semana 1-2: Setup Técnico</h4>
+                            <p>Configurar repositorios Git, ambientes de desarrollo, infraestructura base en AWS/GCP.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">✓</div>
+                        <div class="timeline-content">
+                            <h4>Semana 2: Documentación Inicial</h4>
+                            <p>Crear documentación técnica, arquitectura, API specs, plan de testing.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot">✓</div>
+                        <div class="timeline-content">
+                            <h4>Semana 3: Sprint 1 Comienza</h4>
+                            <p>Desarrollo de MVP backend, modelos IA iniciales, estructura frontend.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #e9ecef; color: #999;">
+                <p><strong>SIDEFRAUD-IA</strong> | Prototipo de Baja Fidelidad | Documento de Planificación Técnica</p>
+                <p>Generado para: Equipo de Desarrollo | Oscar Julian Bayona | Karen Lorena Reyes 
+                  | Yesica Peña |Jorge Ayala | Jose Alejandro Melo| Versión: 1.0 </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
